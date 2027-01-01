@@ -50,19 +50,22 @@ class WorldRenderer(
   private lateinit var playerCar: CarModel
   private lateinit var rivalCar: CarModel
   private lateinit var envMeshes: EnvironmentMeshes
-  private lateinit var animalSpecies: List<AnimalSpecies>
+  // Incrementally populated after frame 1 so initial SurfaceSyncGroup completes immediately
+  private val animalSpecies = arrayOfNulls<AnimalSpecies>(16)
+  private var nextSpeciesToBuild = 0
+  private var frameCounter = 0
 
-  // Dynamic sliding terrain & road ribbon meshes
-  private val groundGridX = 56
-  private val groundGridZ = 76
+  // Dynamic sliding terrain & road ribbon meshes (optimized for fast startup & 60 FPS software GL)
+  private val groundGridX = 28
+  private val groundGridZ = 40
   private val groundWidth = 176f
-  private val groundLength = 240f
+  private val groundLength = 230f
   private lateinit var groundMesh: Mesh
   private lateinit var groundVerts: FloatArray
   private var lastGx = Float.MAX_VALUE
   private var lastGz = Float.MAX_VALUE
 
-  private val roadSegZ = 96
+  private val roadSegZ = 48
   private val roadWidth = 18f
   private lateinit var roadMesh: Mesh
   private lateinit var roadVerts: FloatArray
@@ -123,7 +126,10 @@ class WorldRenderer(
     playerCar = CarMeshBuilder.buildCarModel(0xC8101A)
     rivalCar = CarMeshBuilder.buildCarModel(0x1253D8)
     envMeshes = EnvironmentMeshBuilder.build()
-    animalSpecies = AnimalMeshBuilder.buildAllSpecies()
+    // Reset animal species cache so it populates incrementally right after frame 1
+    for (i in animalSpecies.indices) animalSpecies[i] = null
+    nextSpeciesToBuild = 0
+    frameCounter = 0
 
     groundVerts = FloatArray(groundGridX * groundGridZ * 6 * Mesh.FLOATS_PER_VERTEX)
     groundMesh = Mesh(groundVerts, dynamic = true)
@@ -150,6 +156,16 @@ class WorldRenderer(
     val now = System.nanoTime()
     val dt = ((now - lastNano) / 1_000_000_000.0).toFloat().coerceIn(0.001f, 0.033f)
     lastNano = now
+    frameCounter++
+
+    // Build 2 animal species per frame starting on frame 2 so frame 1 finishes instantaneously
+    if (frameCounter > 1 && nextSpeciesToBuild < animalSpecies.size) {
+      val end = (nextSpeciesToBuild + 2).coerceAtMost(animalSpecies.size)
+      for (i in nextSpeciesToBuild until end) {
+        animalSpecies[i] = AnimalMeshBuilder.buildSpecies(i)
+      }
+      nextSpeciesToBuild = end
+    }
 
     val shouldPushHud = sim.step(dt)
     if (shouldPushHud) {
@@ -203,8 +219,8 @@ class WorldRenderer(
 
     // Central raised stone median barrier segments
     litShader.setMaterial(shininess = 10f, specStrength = 0.06f, useTexture = false)
-    val startMedian = floor((sim.z - 22f) / 2.4f).toInt().coerceAtLeast(0)
-    for (i in startMedian until startMedian + 78) {
+    val startMedian = floor((sim.z - 16f) / 2.4f).toInt().coerceAtLeast(0)
+    for (i in startMedian until startMedian + 58) {
       val mz = i * 2.4f
       val mx = TrackMath.road(mz)
       val yawDeg = Math.toDegrees(TrackMath.roadYaw(mz).toDouble()).toFloat()
@@ -407,8 +423,8 @@ class WorldRenderer(
     litShader.setMaterial(shininess = 6f, specStrength = 0.04f, reflectStrength = 0.02f, useTexture = true)
 
     for (a in sim.animals) {
-      if (a.k < 0 || a.pz < sim.z - 22f || a.pz > sim.z + 185f) continue
-      val sp = animalSpecies[a.speciesIndex]
+      if (a.k < 0 || a.pz < sim.z - 18f || a.pz > sim.z + 145f) continue
+      val sp = animalSpecies[a.speciesIndex] ?: continue
       val yawDeg = Math.toDegrees(a.yaw.toDouble()).toFloat()
       val yOffset = sp.legTall * a.up * sp.scale
 
@@ -467,10 +483,14 @@ class WorldRenderer(
       return
     }
 
-    val (distBack, camHeight, lookAhead, lookY) = when (sim.cameraMode) {
-      CameraMode.CHASE -> Quad(9.0f, 4.5f, 7.0f, 1.4f)
-      CameraMode.HIGH -> Quad(13.5f, 8.8f, 10.0f, 1.0f)
-      CameraMode.HOOD -> Quad(-0.8f, 1.65f, 16.0f, 1.25f)
+    val distBack: Float
+    val camHeight: Float
+    val lookAhead: Float
+    val lookY: Float
+    when (sim.cameraMode) {
+      CameraMode.CHASE -> { distBack = 9.0f; camHeight = 4.5f; lookAhead = 7.0f; lookY = 1.4f }
+      CameraMode.HIGH -> { distBack = 13.5f; camHeight = 8.8f; lookAhead = 10.0f; lookY = 1.0f }
+      CameraMode.HOOD -> { distBack = -0.8f; camHeight = 1.65f; lookAhead = 16.0f; lookY = 1.25f }
     }
 
     val goalX = sim.x - sin(sim.h) * distBack

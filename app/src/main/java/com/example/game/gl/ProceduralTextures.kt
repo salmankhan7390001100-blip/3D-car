@@ -1,16 +1,14 @@
 package com.example.game.gl
 
 import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Paint
 import android.opengl.GLES20
 import android.opengl.GLUtils
 import kotlin.random.Random
 
 /**
- * Generates procedural bitmap textures for asphalt road, checkered finish banner,
- * and animal fur grain.
+ * Generates fast procedural textures directly via IntArray pixel buffers
+ * (orders of magnitude faster than Canvas.drawRect loops during GL startup).
  */
 object ProceduralTextures {
 
@@ -38,73 +36,79 @@ object ProceduralTextures {
   }
 
   fun createRoadTexture(): Int {
-    val bmp = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888)
-    val c = Canvas(bmp)
-    val p = Paint()
-    // Base asphalt
-    p.color = Color.rgb(0x80, 0x7D, 0x82)
-    c.drawRect(0f, 0f, 512f, 512f, p)
-
-    // Grain noise
+    val size = 256
+    val pixels = IntArray(size * size)
     val rng = Random(42)
-    for (i in 0 until 7500) {
-      val v = 108 + rng.nextInt(42)
-      p.color = Color.rgb(v, v, v + 4)
-      val x = rng.nextInt(512).toFloat()
-      val y = rng.nextInt(512).toFloat()
-      c.drawRect(x, y, x + 2.5f, y + 2.5f, p)
+
+    // Base grainy asphalt
+    for (i in pixels.indices) {
+      val v = 114 + rng.nextInt(32)
+      pixels[i] = Color.rgb(v, v, v + 4)
     }
 
-    // Alternating red/white kerbs along both edges
-    for (i in 0 until 8) {
-      p.color = if (i % 2 == 0) Color.rgb(0xD0, 0x26, 0x2A) else Color.rgb(0xF5, 0xF2, 0xEA)
-      val y = i * 64f
-      c.drawRect(0f, y, 24f, y + 64f, p)
-      c.drawRect(488f, y, 512f, y + 64f, p)
+    val kerbRed = Color.rgb(0xD0, 0x26, 0x2A)
+    val kerbWhite = Color.rgb(0xF5, 0xF2, 0xEA)
+    val white = Color.WHITE
+    val yellow = Color.rgb(0xFF, 0xC4, 0x00)
+
+    for (y in 0 until size) {
+      val row = y * size
+      val kerbCol = if ((y / 32) % 2 == 0) kerbRed else kerbWhite
+      // Red/white kerbs along both edges
+      for (x in 0 until 12) pixels[row + x] = kerbCol
+      for (x in 244 until 256) pixels[row + x] = kerbCol
+
+      // Solid white outer lane lines
+      for (x in 15 until 20) pixels[row + x] = white
+      for (x in 236 until 241) pixels[row + x] = white
+
+      // Dashed inner lane lines
+      if (y < 130) {
+        for (x in 65 until 70) pixels[row + x] = white
+        for (x in 186 until 191) pixels[row + x] = white
+      }
+
+      // Double yellow center lines
+      for (x in 111 until 116) pixels[row + x] = yellow
+      for (x in 140 until 145) pixels[row + x] = yellow
     }
 
-    // White solid edge lines + dashed lane lines
-    p.color = Color.WHITE
-    c.drawRect(30f, 0f, 39f, 512f, p)
-    c.drawRect(473f, 0f, 482f, 512f, p)
-    c.drawRect(130f, 0f, 139f, 260f, p)
-    c.drawRect(373f, 0f, 382f, 260f, p)
-
-    // Double yellow center lines
-    p.color = Color.rgb(0xFF, 0xC4, 0x00)
-    c.drawRect(222f, 0f, 231f, 512f, p)
-    c.drawRect(281f, 0f, 290f, 512f, p)
-
+    val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    bmp.setPixels(pixels, 0, size, 0, 0, size, size)
     return uploadBitmap(bmp, repeatX = false, repeatY = true)
   }
 
   fun createCheckeredTexture(): Int {
-    val bmp = Bitmap.createBitmap(160, 20, Bitmap.Config.ARGB_8888)
-    val c = Canvas(bmp)
-    val p = Paint()
-    for (i in 0 until 32) {
-      val row = if (i > 15) 1 else 0
-      val col = i % 16
-      p.color = if ((col + row) % 2 == 0) Color.WHITE else Color.rgb(0x11, 0x11, 0x11)
-      c.drawRect(col * 10f, row * 10f, (col + 1) * 10f, (row + 1) * 10f, p)
+    val w = 160
+    val h = 20
+    val pixels = IntArray(w * h)
+    val black = Color.rgb(0x11, 0x11, 0x11)
+    for (y in 0 until h) {
+      val rowTile = y / 10
+      val rowOffset = y * w
+      for (x in 0 until w) {
+        val colTile = x / 10
+        pixels[rowOffset + x] = if ((colTile + rowTile) % 2 == 0) Color.WHITE else black
+      }
     }
+    val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    bmp.setPixels(pixels, 0, w, 0, 0, w, h)
     return uploadBitmap(bmp, repeatX = false, repeatY = false)
   }
 
   fun createFurGrainTexture(): Int {
-    val bmp = Bitmap.createBitmap(128, 128, Bitmap.Config.ARGB_8888)
-    val c = Canvas(bmp)
-    val p = Paint()
-    p.color = Color.rgb(0xDD, 0xDD, 0xDD)
-    c.drawRect(0f, 0f, 128f, 128f, p)
+    val size = 64
+    val pixels = IntArray(size * size)
     val rng = Random(99)
-    for (i in 0 until 2400) {
-      val v = 138 + rng.nextInt(117)
-      p.color = Color.rgb(v, v, v)
-      val x = rng.nextInt(128).toFloat()
-      val y = rng.nextInt(128).toFloat()
-      c.drawRect(x, y, x + 1.4f, y + 4.5f, p)
+    for (y in 0 until size) {
+      val rowOffset = y * size
+      for (x in 0 until size) {
+        val v = if (y % 2 == 0) 170 + rng.nextInt(70) else 195 + rng.nextInt(55)
+        pixels[rowOffset + x] = Color.rgb(v, v, v)
+      }
     }
+    val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    bmp.setPixels(pixels, 0, size, 0, 0, size, size)
     return uploadBitmap(bmp, repeatX = true, repeatY = true)
   }
 }

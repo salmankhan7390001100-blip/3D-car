@@ -46,29 +46,33 @@ object AnimalMeshBuilder {
   private const val MANE = 0x6E3F16
   private const val TONGUE = 0xD0102A
 
+  private data class OtherSpec(val color: Int, val size: Float, val up: Float, val type: String)
+
+  private val moreSpecs = listOf(
+    OtherSpec(0xD8CBB8, 0.75f, 0.8f, "goat"),
+    OtherSpec(0xE0A94A, 1.25f, 2.6f, "giraffe"),
+    OtherSpec(0xC9943F, 1.15f, 0.8f, "lion"),
+    OtherSpec(0xE3B04B, 0.95f, 0.75f, "cheetah"),
+    OtherSpec(0x55555C, 0.55f, 0.6f, "cat"),
+    OtherSpec(0xA88A5C, 0.75f, 0.7f, "jackal"),
+    OtherSpec(0x5D7A2A, 1.1f, 0.9f, "snake"),
+    OtherSpec(0x6B3A1F, 1.2f, 1.2f, "horse"),
+    OtherSpec(0xF2F0EA, 1.1f, 1.1f, "zebra"),
+    OtherSpec(0x9B6A3A, 0.75f, 0.7f, "dog"),
+    OtherSpec(0xD9D4CC, 0.55f, 0.55f, "rabbit"),
+  )
+
+  fun buildSpecies(index: Int): AnimalSpecies {
+    return if (index < 5) {
+      buildBeastie(index)
+    } else {
+      val s = moreSpecs[index - 5]
+      buildOther(s.color, s.size, s.up, s.type, tallList[index])
+    }
+  }
+
   fun buildAllSpecies(): List<AnimalSpecies> {
-    val list = ArrayList<AnimalSpecies>(16)
-    for (t in 0 until 5) {
-      list.add(buildBeastie(t))
-    }
-    data class Spec(val color: Int, val size: Float, val up: Float, val type: String)
-    val more = listOf(
-      Spec(0xD8CBB8, 0.75f, 0.8f, "goat"),
-      Spec(0xE0A94A, 1.25f, 2.6f, "giraffe"),
-      Spec(0xC9943F, 1.15f, 0.8f, "lion"),
-      Spec(0xE3B04B, 0.95f, 0.75f, "cheetah"),
-      Spec(0x55555C, 0.55f, 0.6f, "cat"),
-      Spec(0xA88A5C, 0.75f, 0.7f, "jackal"),
-      Spec(0x5D7A2A, 1.1f, 0.9f, "snake"),
-      Spec(0x6B3A1F, 1.2f, 1.2f, "horse"),
-      Spec(0xF2F0EA, 1.1f, 1.1f, "zebra"),
-      Spec(0x9B6A3A, 0.75f, 0.7f, "dog"),
-      Spec(0xD9D4CC, 0.55f, 0.55f, "rabbit"),
-    )
-    more.forEachIndexed { idx, s ->
-      list.add(buildOther(s.color, s.size, s.up, s.type, tallList[5 + idx]))
-    }
-    return list
+    return List(16) { buildSpecies(it) }
   }
 
   private fun buildLegMesh(furColor: Int, tall: Float): Mesh {

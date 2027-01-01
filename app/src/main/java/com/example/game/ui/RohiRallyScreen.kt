@@ -127,6 +127,7 @@ fun RohiRallyScreen(viewModel: RallyViewModel) {
   }
 
   val glViewRef = remember { arrayOfNulls<GLSurfaceView>(1) }
+  val hasBeenPaused = remember { booleanArrayOf(false) }
 
   BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
     val isCompactHeight = maxHeight < 520.dp
@@ -135,7 +136,9 @@ fun RohiRallyScreen(viewModel: RallyViewModel) {
     AndroidView(
       factory = { context ->
         GLSurfaceView(context).apply {
+          holder.setFormat(android.graphics.PixelFormat.OPAQUE)
           setEGLContextClientVersion(2)
+          setEGLConfigChooser(8, 8, 8, 0, 16, 0)
           preserveEGLContextOnPause = true
           setRenderer(renderer)
           renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY
@@ -150,10 +153,14 @@ fun RohiRallyScreen(viewModel: RallyViewModel) {
       val observer = LifecycleEventObserver { _, event ->
         when (event) {
           Lifecycle.Event.ON_RESUME -> {
-            glViewRef[0]?.onResume()
+            if (hasBeenPaused[0]) {
+              glViewRef[0]?.onResume()
+              hasBeenPaused[0] = false
+            }
             viewModel.onResume()
           }
           Lifecycle.Event.ON_PAUSE -> {
+            hasBeenPaused[0] = true
             glViewRef[0]?.onPause()
             viewModel.onPause()
           }
