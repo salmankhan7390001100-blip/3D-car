@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">Rohi Rally</string>
+    <string name="tagline">Desert &amp; Jungle Sunset Race</string>
+    <string name="btn_start_race">START RACE</string>
+    <string name="btn_resume">RESUME</string>
+    <string name="btn_restart">DOBARA KHELEIN</string>
+    <string name="btn_race_again">RACE AGAIN</string>
+    <string name="btn_menu">MAIN MENU</string>
+    <string name="lbl_race">RACE</string>
+    <string name="lbl_brake">BRAKE</string>
+    <string name="lbl_reverse">REV</string>
+    <string name="lbl_kmh">KM/H</string>
+    <string name="lbl_gear">GEAR</string>
+    <string name="lbl_rohi">ROHI</string>
+    <string name="lbl_jungle">JUNGLE</string>
+    <string name="lbl_gari">GARI</string>
+    <string name="lbl_tay">Tay</string>
+    <string name="lbl_baqi">Baqi</string>
+    <string name="lbl_best">Best</string>
+    <string name="lbl_paused">PAUSED</string>
+    <string name="lbl_wrecked">Gari toot gayi!</string>
+    <string name="lbl_wrecked_sub">Dobara race shuru karne ke liye button dabayein.</string>
+    <string name="lbl_finish_title">Finish!</string>
+    <string name="lbl_new_best">New Best Time!</string>
+    <string name="cd_steer_left">Steer left</string>
+    <string name="cd_steer_right">Steer right</string>
+    <string name="cd_gas">Accelerate</string>
+    <string name="cd_brake">Brake</string>
+    <string name="cd_reverse">Reverse</string>
+    <string name="cd_pause">Pause game</string>
+    <string name="cd_camera">Switch camera angle</string>
+    <string name="cd_sound">Toggle sound</string>
+    <string name="cd_tilt">Toggle tilt steering</string>
+    <string name="cd_car_health">Car integrity</string>
+</resources>

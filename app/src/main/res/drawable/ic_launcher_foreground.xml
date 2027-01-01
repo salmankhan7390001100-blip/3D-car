@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Sunset sun disc silhouette behind car -->
+    <path
+        android:fillColor="#FFE2A0"
+        android:pathData="M54,31 A14,14 0 1,1 53.99,31 Z" />
+    <!-- Perspective rally road -->
+    <path
+        android:fillColor="#3A2830"
+        android:pathData="M22,82 L47,52 L61,52 L86,82 Z" />
+    <!-- Yellow center road dash -->
+    <path
+        android:fillColor="#FFC400"
+        android:pathData="M52.5,58 L55.5,58 L57.5,79 L50.5,79 Z" />
+    <!-- Bold red rally sports car rear/three-quarter silhouette -->
+    <path
+        android:fillColor="#D91420"
+        android:pathData="M31,66 L34,56 L42,46 L66,46 L74,56 L77,66 L77,73 L31,73 Z" />
+    <!-- Roof highlight -->
+    <path
+        android:fillColor="#FF484E"
+        android:pathData="M43,48 L65,48 L70,55 L38,55 Z" />
+    <!-- Dark windshield -->
+    <path
+        android:fillColor="#1B2A3C"
+        android:pathData="M40,56 L68,56 L71,62 L37,62 Z" />
+    <!-- Rear spoiler wing -->
+    <path
+        android:fillColor="#1A1216"
+        android:pathData="M32,52 L76,52 L75,55 L33,55 Z" />
+    <!-- Glowing tail lights -->
+    <path
+        android:fillColor="#FF6B4A"
+        android:pathData="M35,64 L46,64 L46,68 L35,68 Z" />
+    <path
+        android:fillColor="#FF6B4A"
+        android:pathData="M62,64 L73,64 L73,68 L62,68 Z" />
+    <!-- Tires -->
+    <path
+        android:fillColor="#121216"
+        android:pathData="M33,73 L43,73 L43,78 L33,78 Z" />
+    <path
+        android:fillColor="#121216"
+        android:pathData="M65,73 L75,73 L75,78 L65,78 Z" />
+    <!-- Center exhaust accent -->
+    <path
+        android:fillColor="#D8D8DE"
+        android:pathData="M48,70 L60,70 L60,72.5 L48,72.5 Z" />
+</vector>

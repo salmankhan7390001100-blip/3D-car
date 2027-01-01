@@ -1,0 +1,6 @@
+{
+  "name": "Rohi Rally",
+  "description": "3D sunset desert and jungle rally racing game with 16 animated animal species, water crossings, rival car AI, and procedural engine sound.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
